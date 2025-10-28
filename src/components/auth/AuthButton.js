@@ -1,6 +1,7 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/colors';
 
 const AuthButton = ({
@@ -9,6 +10,8 @@ const AuthButton = ({
   loading = false,
   disabled = false,
   variant = 'primary',
+  icon,
+  iconPosition = 'left',
   style,
 }) => {
   const getButtonStyle = () => {
@@ -31,6 +34,42 @@ const AuthButton = ({
     }
   };
 
+  const getIconColor = () => {
+    switch (variant) {
+      case 'outline':
+        return Colors.primary;
+      default:
+        return Colors.text.inverse;
+    }
+  };
+
+  const renderIcon = () => {
+    if (!icon || loading) return null;
+    
+    return (
+      <Ionicons 
+        name={icon} 
+        size={20} 
+        color={getIconColor()} 
+        style={iconPosition === 'right' ? styles.iconRight : styles.iconLeft}
+      />
+    );
+  };
+
+  const renderContent = () => {
+    if (loading) {
+      return <ActivityIndicator color={variant === 'outline' ? Colors.primary : Colors.text.inverse} />;
+    }
+
+    return (
+      <View style={styles.contentContainer}>
+        {iconPosition === 'left' && renderIcon()}
+        <Text style={getTextStyle()}>{title}</Text>
+        {iconPosition === 'right' && renderIcon()}
+      </View>
+    );
+  };
+
   const getGradientColors = () => {
     switch (variant) {
       case 'secondary':
@@ -48,12 +87,9 @@ const AuthButton = ({
         style={[getButtonStyle(), disabled && styles.disabledButton, style]}
         onPress={onPress}
         disabled={disabled || loading}
+        activeOpacity={0.7}
       >
-        {loading ? (
-          <ActivityIndicator color={Colors.primary} />
-        ) : (
-          <Text style={getTextStyle()}>{title}</Text>
-        )}
+        {renderContent()}
       </TouchableOpacity>
     );
   }
@@ -69,12 +105,9 @@ const AuthButton = ({
         style={styles.buttonTouchable}
         onPress={onPress}
         disabled={disabled || loading}
+        activeOpacity={0.8}
       >
-        {loading ? (
-          <ActivityIndicator color={Colors.text.inverse} />
-        ) : (
-          <Text style={getTextStyle()}>{title}</Text>
-        )}
+        {renderContent()}
       </TouchableOpacity>
     </LinearGradient>
   );
@@ -102,6 +135,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
     borderRadius: BorderRadius.md,
     backgroundColor: 'transparent',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
   buttonTouchable: {
     paddingVertical: Spacing.md,
@@ -122,6 +160,17 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.6,
+  },
+  contentContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconLeft: {
+    marginRight: Spacing.sm,
+  },
+  iconRight: {
+    marginLeft: Spacing.sm,
   },
 });
 

@@ -14,23 +14,25 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AuthButton from '../../components/auth/AuthButton';
 import { logout } from '../../store/authSlice';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/colors';
+import { useAppTranslation } from '../../hooks/useTranslation';
 
 const DoctorDashboard = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const { user } = useSelector((state) => state.auth);
+  const { t } = useAppTranslation();
 
   const handleLogout = () => {
     Alert.alert(
-      'تسجيل الخروج',
-      'هل أنت متأكد من تسجيل الخروج؟',
+      t('doctor.logout'),
+      t('doctor.logoutConfirm'),
       [
         {
-          text: 'إلغاء',
+          text: t('doctor.cancel'),
           style: 'cancel',
         },
         {
-          text: 'تسجيل الخروج',
+          text: t('doctor.logout'),
           style: 'destructive',
           onPress: () => {
             dispatch(logout());
@@ -44,31 +46,31 @@ const DoctorDashboard = () => {
   const quickActions = [
     {
       id: 'today-appointments',
-      title: 'مواعيد اليوم',
+      title: t('doctor.todayAppointments'),
       icon: 'today',
       color: Colors.primary,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('doctor.comingSoon'), t('doctor.comingSoonMessage')),
     },
     {
       id: 'patients-list',
-      title: 'قائمة المرضى',
+      title: t('doctor.patientsList'),
       icon: 'people',
       color: Colors.info,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('doctor.comingSoon'), t('doctor.comingSoonMessage')),
     },
     {
       id: 'add-prescription',
-      title: 'إضافة وصفة',
+      title: t('doctor.addPrescription'),
       icon: 'add-circle',
       color: Colors.success,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('doctor.comingSoon'), t('doctor.comingSoonMessage')),
     },
     {
       id: 'reports',
-      title: 'التقارير',
+      title: t('doctor.reports'),
       icon: 'assessment',
       color: Colors.warning,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('doctor.comingSoon'), t('doctor.comingSoonMessage')),
     },
   ];
 
@@ -119,11 +121,11 @@ const DoctorDashboard = () => {
   const getStatusText = (status) => {
     switch (status) {
       case 'confirmed':
-        return 'مؤكد';
+        return t('doctor.confirmed');
       case 'pending':
-        return 'في الانتظار';
+        return t('doctor.pending');
       case 'cancelled':
-        return 'ملغي';
+        return t('doctor.cancelled');
       default:
         return status;
     }
@@ -138,43 +140,51 @@ const DoctorDashboard = () => {
       >
         <View style={styles.headerContent}>
           <View style={styles.userInfo}>
-            <Text style={styles.welcomeText}>مرحباً،</Text>
+            <Text style={styles.welcomeText}>{t('doctor.welcome')}</Text>
             <Text style={styles.userName}>{user?.name}</Text>
             <Text style={styles.userRole}>{user?.specialization}</Text>
             <Text style={styles.experience}>{user?.experience}</Text>
           </View>
-          <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-            <MaterialIcons name="logout" size={24} color={Colors.text.inverse} />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <TouchableOpacity 
+              onPress={() => navigation.navigate('Settings')} 
+              style={styles.settingsButton}
+            >
+              <MaterialIcons name="settings" size={24} color={Colors.text.inverse} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+              <MaterialIcons name="logout" size={24} color={Colors.text.inverse} />
+            </TouchableOpacity>
+          </View>
         </View>
       </LinearGradient>
 
       {/* Stats Cards */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>إحصائيات اليوم</Text>
+        <Text style={styles.sectionTitle}>{t('doctor.todayStats')}</Text>
         <View style={styles.statsGrid}>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>{stats.todayAppointments}</Text>
-            <Text style={styles.statLabel}>مواعيد اليوم</Text>
+            <Text style={styles.statLabel}>{t('doctor.todayAppointments')}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>{stats.completedAppointments}</Text>
-            <Text style={styles.statLabel}>مكتملة</Text>
+            <Text style={styles.statLabel}>{t('doctor.completed')}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>{stats.pendingAppointments}</Text>
-            <Text style={styles.statLabel}>في الانتظار</Text>
+            <Text style={styles.statLabel}>{t('doctor.pending')}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>{stats.totalPatients}</Text>
-            <Text style={styles.statLabel}>إجمالي المرضى</Text>
+            <Text style={styles.statLabel}>{t('doctor.totalPatients')}</Text>
           </View>
         </View>
       </View>
 
       {/* Quick Actions */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>الإجراءات السريعة</Text>
+        <Text style={styles.sectionTitle}>{t('doctor.quickActions')}</Text>
         <View style={styles.quickActionsGrid}>
           {quickActions.map((action) => (
             <TouchableOpacity
@@ -193,7 +203,7 @@ const DoctorDashboard = () => {
 
       {/* Today's Appointments */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>مواعيد اليوم</Text>
+        <Text style={styles.sectionTitle}>{t('doctor.todayAppointments')}</Text>
         {todayAppointments.length > 0 ? (
           todayAppointments.map((appointment) => (
             <View key={appointment.id} style={styles.appointmentCard}>
@@ -218,14 +228,14 @@ const DoctorDashboard = () => {
         ) : (
           <View style={styles.emptyState}>
             <MaterialIcons name="event" size={48} color={Colors.text.disabled} />
-            <Text style={styles.emptyStateText}>لا توجد مواعيد اليوم</Text>
+            <Text style={styles.emptyStateText}>{t('doctor.noAppointmentsToday')}</Text>
           </View>
         )}
       </View>
 
       {/* User Info */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>معلومات الحساب</Text>
+        <Text style={styles.sectionTitle}>{t('doctor.accountInfo')}</Text>
         <View style={styles.infoCard}>
           <View style={styles.infoRow}>
             <MaterialIcons name="email" size={20} color={Colors.text.secondary} />
@@ -285,8 +295,13 @@ const styles = StyleSheet.create({
     opacity: 0.8,
     marginTop: Spacing.xs,
   },
-  logoutButton: {
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  settingsButton: {
     padding: Spacing.sm,
+    marginEnd: Spacing.sm,
   },
   section: {
     padding: Spacing.lg,
@@ -424,7 +439,7 @@ const styles = StyleSheet.create({
   infoText: {
     fontSize: FontSizes.md,
     color: Colors.text.primary,
-    marginLeft: Spacing.sm,
+    marginStart: Spacing.sm,
   },
 });
 

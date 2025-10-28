@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   icon: {
-    marginRight: Spacing.sm,
+    marginEnd: Spacing.sm,
   },
   text: {
     flex: 1,

@@ -10,8 +10,11 @@ import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
 import PatientDashboard from './src/screens/patient/PatientDashboard';
 import DoctorDashboard from './src/screens/doctor/DoctorDashboard';
+import SettingsScreen from './src/screens/settings/SettingsScreen';
 import LoadingSpinner from './src/components/common/LoadingSpinner';
 import { Colors } from './src/constants/colors';
+import { LanguageProvider } from './src/contexts/LanguageContext';
+import './src/i18n';
 
 const Stack = createStackNavigator();
 
@@ -26,55 +29,53 @@ const AuthChecker = ({ children }) => {
 
 const App = () => {
   return (
-    <Provider store={store}>
-      <PersistGate loading={<LoadingSpinner />} persistor={persistor}>
-        <AuthChecker>
-          <NavigationContainer>
-            <StatusBar style="auto" backgroundColor={Colors.primary} />
-            <Stack.Navigator
-              initialRouteName="Login"
-              screenOptions={{
-                headerShown: false,
-                cardStyle: { backgroundColor: Colors.background },
-                gestureEnabled: true,
-                gestureDirection: 'horizontal',
-              }}
-            >
-              <Stack.Screen 
-                name="Login" 
-                component={LoginScreen}
-                options={{
-                  title: 'تسجيل الدخول',
+    <LanguageProvider>
+      <Provider store={store}>
+        <PersistGate loading={<LoadingSpinner />} persistor={persistor}>
+          <AuthChecker>
+            <NavigationContainer>
+              <StatusBar style="auto" backgroundColor={Colors.primary} />
+              <Stack.Navigator
+                initialRouteName="Login"
+                screenOptions={{
+                  headerShown: false,
+                  cardStyle: { backgroundColor: Colors.background },
+                  gestureEnabled: true,
+                  gestureDirection: 'horizontal',
                 }}
-              />
-              <Stack.Screen 
-                name="Register" 
-                component={RegisterScreen}
-                options={{
-                  title: 'إنشاء حساب جديد',
-                }}
-              />
-              <Stack.Screen 
-                name="PatientDashboard" 
-                component={PatientDashboard}
-                options={{
-                  title: 'لوحة المريض',
-                  gestureEnabled: false, // منع العودة من لوحة التحكم
-                }}
-              />
-              <Stack.Screen 
-                name="DoctorDashboard" 
-                component={DoctorDashboard}
-                options={{
-                  title: 'لوحة الطبيب',
-                  gestureEnabled: false, // منع العودة من لوحة التحكم
-                }}
-              />
-            </Stack.Navigator>
-          </NavigationContainer>
-        </AuthChecker>
-      </PersistGate>
-    </Provider>
+              >
+                <Stack.Screen 
+                  name="Login" 
+                  component={LoginScreen}
+                />
+                <Stack.Screen 
+                  name="Register" 
+                  component={RegisterScreen}
+                />
+                <Stack.Screen 
+                  name="PatientDashboard" 
+                  component={PatientDashboard}
+                  options={{
+                    gestureEnabled: false, // منع العودة من لوحة التحكم
+                  }}
+                />
+                <Stack.Screen 
+                  name="DoctorDashboard" 
+                  component={DoctorDashboard}
+                  options={{
+                    gestureEnabled: false, // منع العودة من لوحة التحكم
+                  }}
+                />
+                <Stack.Screen 
+                  name="Settings" 
+                  component={SettingsScreen}
+                />
+              </Stack.Navigator>
+            </NavigationContainer>
+          </AuthChecker>
+        </PersistGate>
+      </Provider>
+    </LanguageProvider>
   );
 };
 

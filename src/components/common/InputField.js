@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, TextInput, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/colors';
+import { useAppTranslation } from '../../hooks/useTranslation';
 
 const InputField = ({
   label,
@@ -16,6 +17,7 @@ const InputField = ({
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const { isRTL } = useAppTranslation();
 
   return (
     <View style={[styles.container, style]}>
@@ -29,7 +31,7 @@ const InputField = ({
           <MaterialIcons name={icon} size={20} color={Colors.text.secondary} style={styles.icon} />
         )}
         <TextInput
-          style={styles.input}
+          style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
@@ -84,7 +86,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.error,
   },
   icon: {
-    marginRight: Spacing.sm,
+    marginEnd: Spacing.sm,
   },
   input: {
     flex: 1,

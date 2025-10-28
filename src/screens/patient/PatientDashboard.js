@@ -14,23 +14,25 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AuthButton from '../../components/auth/AuthButton';
 import { logout } from '../../store/authSlice';
 import { Colors, FontSizes, Spacing, BorderRadius } from '../../constants/colors';
+import { useAppTranslation } from '../../hooks/useTranslation';
 
 const PatientDashboard = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const { user } = useSelector((state) => state.auth);
+  const { t } = useAppTranslation();
 
   const handleLogout = () => {
     Alert.alert(
-      'تسجيل الخروج',
-      'هل أنت متأكد من تسجيل الخروج؟',
+      t('patient.logout'),
+      t('patient.logoutConfirm'),
       [
         {
-          text: 'إلغاء',
+          text: t('patient.cancel'),
           style: 'cancel',
         },
         {
-          text: 'تسجيل الخروج',
+          text: t('patient.logout'),
           style: 'destructive',
           onPress: () => {
             dispatch(logout());
@@ -44,31 +46,31 @@ const PatientDashboard = () => {
   const quickActions = [
     {
       id: 'book-appointment',
-      title: 'حجز موعد',
+      title: t('patient.bookAppointment'),
       icon: 'event',
       color: Colors.primary,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('patient.comingSoon'), t('patient.comingSoonMessage')),
     },
     {
       id: 'my-appointments',
-      title: 'مواعيدي',
+      title: t('patient.myAppointments'),
       icon: 'schedule',
       color: Colors.info,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('patient.comingSoon'), t('patient.comingSoonMessage')),
     },
     {
       id: 'medical-record',
-      title: 'الملف الطبي',
+      title: t('patient.medicalRecord'),
       icon: 'folder',
       color: Colors.success,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('patient.comingSoon'), t('patient.comingSoonMessage')),
     },
     {
       id: 'prescriptions',
-      title: 'الوصفات الطبية',
+      title: t('patient.prescriptions'),
       icon: 'description',
       color: Colors.warning,
-      onPress: () => Alert.alert('قريباً', 'ستتوفر هذه الميزة قريباً'),
+      onPress: () => Alert.alert(t('patient.comingSoon'), t('patient.comingSoonMessage')),
     },
   ];
 
@@ -107,11 +109,11 @@ const PatientDashboard = () => {
   const getStatusText = (status) => {
     switch (status) {
       case 'confirmed':
-        return 'مؤكد';
+        return t('patient.confirmed');
       case 'pending':
-        return 'في الانتظار';
+        return t('patient.pending');
       case 'cancelled':
-        return 'ملغي';
+        return t('patient.cancelled');
       default:
         return status;
     }
@@ -126,19 +128,27 @@ const PatientDashboard = () => {
       >
         <View style={styles.headerContent}>
           <View style={styles.userInfo}>
-            <Text style={styles.welcomeText}>مرحباً،</Text>
+            <Text style={styles.welcomeText}>{t('patient.welcome')}</Text>
             <Text style={styles.userName}>{user?.name}</Text>
-            <Text style={styles.userRole}>مريض</Text>
+            <Text style={styles.userRole}>{t('patient.role')}</Text>
           </View>
-          <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-            <MaterialIcons name="logout" size={24} color={Colors.text.inverse} />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <TouchableOpacity 
+              onPress={() => navigation.navigate('Settings')} 
+              style={styles.settingsButton}
+            >
+              <MaterialIcons name="settings" size={24} color={Colors.text.inverse} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+              <MaterialIcons name="logout" size={24} color={Colors.text.inverse} />
+            </TouchableOpacity>
+          </View>
         </View>
       </LinearGradient>
 
       {/* Quick Actions */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>الإجراءات السريعة</Text>
+        <Text style={styles.sectionTitle}>{t('patient.quickActions')}</Text>
         <View style={styles.quickActionsGrid}>
           {quickActions.map((action) => (
             <TouchableOpacity
@@ -157,7 +167,7 @@ const PatientDashboard = () => {
 
       {/* Upcoming Appointments */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>المواعيد القادمة</Text>
+        <Text style={styles.sectionTitle}>{t('patient.upcomingAppointments')}</Text>
         {upcomingAppointments.length > 0 ? (
           upcomingAppointments.map((appointment) => (
             <View key={appointment.id} style={styles.appointmentCard}>
@@ -184,14 +194,14 @@ const PatientDashboard = () => {
         ) : (
           <View style={styles.emptyState}>
             <MaterialIcons name="event" size={48} color={Colors.text.disabled} />
-            <Text style={styles.emptyStateText}>لا توجد مواعيد قادمة</Text>
+            <Text style={styles.emptyStateText}>{t('patient.noUpcomingAppointments')}</Text>
           </View>
         )}
       </View>
 
       {/* User Info */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>معلومات الحساب</Text>
+        <Text style={styles.sectionTitle}>{t('patient.accountInfo')}</Text>
         <View style={styles.infoCard}>
           <View style={styles.infoRow}>
             <MaterialIcons name="email" size={20} color={Colors.text.secondary} />
@@ -241,8 +251,13 @@ const styles = StyleSheet.create({
     color: Colors.text.inverse,
     opacity: 0.8,
   },
-  logoutButton: {
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  settingsButton: {
     padding: Spacing.sm,
+    marginEnd: Spacing.sm,
   },
   section: {
     padding: Spacing.lg,
@@ -352,7 +367,7 @@ const styles = StyleSheet.create({
   infoText: {
     fontSize: FontSizes.md,
     color: Colors.text.primary,
-    marginLeft: Spacing.sm,
+    marginStart: Spacing.sm,
   },
 });
 

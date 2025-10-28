@@ -1,13 +1,14 @@
 // وظائف التحقق من البيانات
+import i18n from '../i18n';
 
 // التحقق من البريد الإلكتروني
 export const validateEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!email || !email.trim()) {
-    return 'البريد الإلكتروني مطلوب';
+    return i18n.t('validation.emailRequired');
   }
   if (!emailRegex.test(email)) {
-    return 'البريد الإلكتروني غير صحيح';
+    return i18n.t('validation.emailInvalid');
   }
   return null;
 };
@@ -15,10 +16,10 @@ export const validateEmail = (email) => {
 // التحقق من كلمة المرور
 export const validatePassword = (password) => {
   if (!password || !password.trim()) {
-    return 'كلمة المرور مطلوبة';
+    return i18n.t('validation.passwordRequired');
   }
   if (password.length < 6) {
-    return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    return i18n.t('validation.passwordMinLength');
   }
   return null;
 };
@@ -26,10 +27,10 @@ export const validatePassword = (password) => {
 // التحقق من الاسم
 export const validateName = (name) => {
   if (!name || !name.trim()) {
-    return 'الاسم مطلوب';
+    return i18n.t('validation.nameRequired');
   }
   if (name.trim().length < 2) {
-    return 'الاسم يجب أن يكون حرفين على الأقل';
+    return i18n.t('validation.nameMinLength');
   }
   return null;
 };
@@ -38,10 +39,10 @@ export const validateName = (name) => {
 export const validatePhone = (phone) => {
   const phoneRegex = /^\+?[0-9]{6,15}$/;
   if (!phone || !phone.trim()) {
-    return 'رقم الهاتف مطلوب';
+    return i18n.t('validation.phoneRequired');
   }
   if (!phoneRegex.test(phone)) {
-    return 'رقم الهاتف غير صحيح';
+    return i18n.t('validation.phoneInvalid');
   }
   return null;
 };
@@ -49,10 +50,10 @@ export const validatePhone = (phone) => {
 // التحقق من تأكيد كلمة المرور
 export const validateConfirmPassword = (password, confirmPassword) => {
   if (!confirmPassword || !confirmPassword.trim()) {
-    return 'تأكيد كلمة المرور مطلوب';
+    return i18n.t('validation.confirmPasswordRequired');
   }
   if (password !== confirmPassword) {
-    return 'كلمة المرور غير متطابقة';
+    return i18n.t('validation.passwordsNotMatch');
   }
   return null;
 };

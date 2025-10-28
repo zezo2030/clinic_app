@@ -17,6 +17,7 @@ import ErrorMessage from '../../components/common/ErrorMessage';
 import { registerUser, clearError } from '../../store/authSlice';
 import { validateRegisterForm } from '../../utils/validation';
 import { Colors, FontSizes, Spacing } from '../../constants/colors';
+import { useAppTranslation } from '../../hooks/useTranslation';
 
 const RegisterScreen = () => {
   const [formData, setFormData] = useState({
@@ -31,6 +32,7 @@ const RegisterScreen = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const { isLoading, error } = useSelector((state) => state.auth);
+  const { t } = useAppTranslation();
 
   const handleRegister = async () => {
     // التحقق من البيانات
@@ -53,18 +55,18 @@ const RegisterScreen = () => {
 
       if (registerUser.fulfilled.match(result)) {
         Alert.alert(
-          'تم التسجيل بنجاح',
-          'تم إنشاء حسابك بنجاح. يمكنك الآن تسجيل الدخول.',
+          t('auth.registerSuccess'),
+          t('auth.registerSuccessMessage'),
           [
             {
-              text: 'موافق',
+              text: t('auth.ok'),
               onPress: () => navigation.navigate('Login'),
             },
           ]
         );
       }
     } catch (error) {
-      Alert.alert('خطأ', 'حدث خطأ في التسجيل');
+      Alert.alert(t('common.error'), t('auth.registerError'));
     }
   };
 
@@ -86,56 +88,56 @@ const RegisterScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.title}>إنشاء حساب جديد</Text>
-          <Text style={styles.subtitle}>انضم إلينا واحصل على أفضل الخدمات الطبية</Text>
+          <Text style={styles.title}>{t('auth.createAccount')}</Text>
+          <Text style={styles.subtitle}>{t('auth.createAccountSubtitle')}</Text>
         </View>
 
         <AuthCard>
           <View style={styles.form}>
             <InputField
-              label="الاسم الكامل"
+              label={t('auth.fullName')}
               value={formData.name}
               onChangeText={(text) => updateFormData('name', text)}
-              placeholder="أدخل اسمك الكامل"
+              placeholder={t('auth.fullNamePlaceholder')}
               icon="person"
               error={errors.name}
             />
 
             <InputField
-              label="البريد الإلكتروني"
+              label={t('auth.email')}
               value={formData.email}
               onChangeText={(text) => updateFormData('email', text)}
-              placeholder="أدخل بريدك الإلكتروني"
+              placeholder={t('auth.emailPlaceholder')}
               keyboardType="email-address"
               icon="email"
               error={errors.email}
             />
 
             <InputField
-              label="رقم الهاتف"
+              label={t('auth.phone')}
               value={formData.phone}
               onChangeText={(text) => updateFormData('phone', text)}
-              placeholder="أدخل رقم هاتفك"
+              placeholder={t('auth.phonePlaceholder')}
               keyboardType="phone-pad"
               icon="phone"
               error={errors.phone}
             />
 
             <InputField
-              label="كلمة المرور"
+              label={t('auth.password')}
               value={formData.password}
               onChangeText={(text) => updateFormData('password', text)}
-              placeholder="أدخل كلمة المرور"
+              placeholder={t('auth.passwordPlaceholder')}
               secureTextEntry
               icon="lock"
               error={errors.password}
             />
 
             <InputField
-              label="تأكيد كلمة المرور"
+              label={t('auth.confirmPassword')}
               value={formData.confirmPassword}
               onChangeText={(text) => updateFormData('confirmPassword', text)}
-              placeholder="أعد إدخال كلمة المرور"
+              placeholder={t('auth.confirmPasswordPlaceholder')}
               secureTextEntry
               icon="lock"
               error={errors.confirmPassword}
@@ -144,7 +146,7 @@ const RegisterScreen = () => {
             {error && <ErrorMessage message={error} />}
 
             <AuthButton
-              title="إنشاء الحساب"
+              title={t('auth.createAccountButton')}
               onPress={handleRegister}
               loading={isLoading}
               disabled={isLoading}
@@ -152,14 +154,16 @@ const RegisterScreen = () => {
 
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>أو</Text>
+              <Text style={styles.dividerText}>{t('auth.or')}</Text>
               <View style={styles.dividerLine} />
             </View>
 
             <AuthButton
-              title="لديك حساب بالفعل؟ سجل دخولك"
+              title={t('auth.alreadyHaveAccount')}
               onPress={goToLogin}
               variant="outline"
+              icon="log-in"
+              iconPosition="right"
               disabled={isLoading}
             />
           </View>

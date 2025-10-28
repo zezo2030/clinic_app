@@ -17,6 +17,7 @@ import ErrorMessage from '../../components/common/ErrorMessage';
 import { loginUser, clearError } from '../../store/authSlice';
 import { validateLoginForm } from '../../utils/validation';
 import { Colors, FontSizes, Spacing } from '../../constants/colors';
+import { useAppTranslation } from '../../hooks/useTranslation';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
@@ -26,6 +27,7 @@ const LoginScreen = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const { isLoading, error } = useSelector((state) => state.auth);
+  const { t } = useAppTranslation();
 
   const handleLogin = async () => {
     // التحقق من البيانات
@@ -52,7 +54,7 @@ const LoginScreen = () => {
         }
       }
     } catch (error) {
-      Alert.alert('خطأ', 'حدث خطأ في تسجيل الدخول');
+      Alert.alert(t('common.error'), t('auth.loginError'));
     }
   };
 
@@ -70,27 +72,27 @@ const LoginScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.title}>مرحباً بك</Text>
-          <Text style={styles.subtitle}>سجل دخولك للوصول إلى حسابك</Text>
+          <Text style={styles.title}>{t('auth.welcome')}</Text>
+          <Text style={styles.subtitle}>{t('auth.loginSubtitle')}</Text>
         </View>
 
         <AuthCard>
           <View style={styles.form}>
             <InputField
-              label="البريد الإلكتروني"
+              label={t('auth.email')}
               value={email}
               onChangeText={setEmail}
-              placeholder="أدخل بريدك الإلكتروني"
+              placeholder={t('auth.emailPlaceholder')}
               keyboardType="email-address"
               icon="email"
               error={errors.email}
             />
 
             <InputField
-              label="كلمة المرور"
+              label={t('auth.password')}
               value={password}
               onChangeText={setPassword}
-              placeholder="أدخل كلمة المرور"
+              placeholder={t('auth.passwordPlaceholder')}
               secureTextEntry
               icon="lock"
               error={errors.password}
@@ -99,7 +101,7 @@ const LoginScreen = () => {
             {error && <ErrorMessage message={error} />}
 
             <AuthButton
-              title="تسجيل الدخول"
+              title={t('auth.login')}
               onPress={handleLogin}
               loading={isLoading}
               disabled={isLoading}
@@ -107,24 +109,27 @@ const LoginScreen = () => {
 
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>أو</Text>
+              <Text style={styles.dividerText}>{t('auth.or')}</Text>
               <View style={styles.dividerLine} />
             </View>
 
             <AuthButton
-              title="إنشاء حساب جديد"
+              title={t('auth.register')}
               onPress={goToRegister}
               variant="outline"
+              icon="person-add"
+              iconPosition="right"
               disabled={isLoading}
+              style={styles.registerButton}
             />
           </View>
         </AuthCard>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            للاختبار: استخدم ahmed@example.com أو doctor@example.com
+            {t('auth.testCredentials')}
           </Text>
-          <Text style={styles.footerText}>كلمة المرور: 123456</Text>
+          <Text style={styles.footerText}>{t('auth.testPassword')}</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -185,6 +190,9 @@ const styles = StyleSheet.create({
     color: Colors.text.disabled,
     textAlign: 'center',
     marginBottom: Spacing.xs,
+  },
+  registerButton: {
+    backgroundColor: '#FFFFFF',
   },
 });
 
