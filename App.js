@@ -1,14 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { Provider } from 'react-redux';
+import { Provider, useSelector, useDispatch } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './src/store';
 import { checkAuthStatus } from './src/store/authSlice';
 import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
-import PatientDashboard from './src/screens/patient/PatientDashboard';
+import PatientBottomTabs from './src/navigation/PatientBottomTabs';
 import DoctorDashboard from './src/screens/doctor/DoctorDashboard';
 import SettingsScreen from './src/screens/settings/SettingsScreen';
 import LoadingSpinner from './src/components/common/LoadingSpinner';
@@ -18,13 +18,83 @@ import './src/i18n';
 
 const Stack = createStackNavigator();
 
-// مكون للتحقق من حالة المصادقة
-const AuthChecker = ({ children }) => {
-  useEffect(() => {
-    store.dispatch(checkAuthStatus());
-  }, []);
+// مكون للتحقق من حالة المصادقة والتنقل
+const AppNavigator = () => {
+  const dispatch = useDispatch();
+  const { isAuthenticated, isLoading, user } = useSelector((state) => state.auth);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  return children;
+  useEffect(() => {
+    const initializeAuth = async () => {
+      try {
+        await dispatch(checkAuthStatus()).unwrap();
+      } catch (error) {
+        console.log('Auth check failed:', error);
+      } finally {
+        setIsInitialized(true);
+      }
+    };
+
+    initializeAuth();
+  }, [dispatch]);
+
+  // عرض شاشة التحميل أثناء التحقق من المصادقة
+  if (!isInitialized || isLoading) {
+    return <LoadingSpinner />;
+  }
+
+  return (
+    <NavigationContainer>
+      <StatusBar style="auto" backgroundColor={Colors.primary} />
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          cardStyle: { backgroundColor: Colors.background },
+          gestureEnabled: true,
+          gestureDirection: 'horizontal',
+        }}
+      >
+        {isAuthenticated ? (
+          // المستخدم مسجل الدخول - عرض لوحة التحكم المناسبة
+          user?.role === 'DOCTOR' ? (
+            <Stack.Screen 
+              name="DoctorDashboard" 
+              component={DoctorDashboard}
+              options={{
+                gestureEnabled: false,
+              }}
+            />
+          ) : (
+            <Stack.Screen 
+              name="PatientDashboard" 
+              component={PatientBottomTabs}
+              options={{
+                gestureEnabled: false,
+              }}
+            />
+          )
+        ) : (
+          // المستخدم غير مسجل الدخول - عرض شاشات المصادقة
+          <>
+            <Stack.Screen 
+              name="Login" 
+              component={LoginScreen}
+            />
+            <Stack.Screen 
+              name="Register" 
+              component={RegisterScreen}
+            />
+          </>
+        )}
+        
+        {/* شاشة الإعدادات متاحة دائماً */}
+        <Stack.Screen 
+          name="Settings" 
+          component={SettingsScreen}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
 };
 
 const App = () => {
@@ -32,47 +102,7 @@ const App = () => {
     <LanguageProvider>
       <Provider store={store}>
         <PersistGate loading={<LoadingSpinner />} persistor={persistor}>
-          <AuthChecker>
-            <NavigationContainer>
-              <StatusBar style="auto" backgroundColor={Colors.primary} />
-              <Stack.Navigator
-                initialRouteName="Login"
-                screenOptions={{
-                  headerShown: false,
-                  cardStyle: { backgroundColor: Colors.background },
-                  gestureEnabled: true,
-                  gestureDirection: 'horizontal',
-                }}
-              >
-                <Stack.Screen 
-                  name="Login" 
-                  component={LoginScreen}
-                />
-                <Stack.Screen 
-                  name="Register" 
-                  component={RegisterScreen}
-                />
-                <Stack.Screen 
-                  name="PatientDashboard" 
-                  component={PatientDashboard}
-                  options={{
-                    gestureEnabled: false, // منع العودة من لوحة التحكم
-                  }}
-                />
-                <Stack.Screen 
-                  name="DoctorDashboard" 
-                  component={DoctorDashboard}
-                  options={{
-                    gestureEnabled: false, // منع العودة من لوحة التحكم
-                  }}
-                />
-                <Stack.Screen 
-                  name="Settings" 
-                  component={SettingsScreen}
-                />
-              </Stack.Navigator>
-            </NavigationContainer>
-          </AuthChecker>
+          <AppNavigator />
         </PersistGate>
       </Provider>
     </LanguageProvider>

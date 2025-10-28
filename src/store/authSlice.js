@@ -49,6 +49,7 @@ export const checkAuthStatus = createAsyncThunk(
       }
       return null;
     } catch (error) {
+      console.log('Auth check error:', error);
       return rejectWithValue(error.message || 'خطأ في التحقق من المصادقة');
     }
   }
@@ -123,6 +124,7 @@ const authSlice = createSlice({
       // التحقق من حالة المصادقة
       .addCase(checkAuthStatus.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(checkAuthStatus.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -130,10 +132,12 @@ const authSlice = createSlice({
           state.user = action.payload.user;
           state.token = action.payload.token;
           state.isAuthenticated = true;
+          state.error = null;
         } else {
           state.user = null;
           state.token = null;
           state.isAuthenticated = false;
+          state.error = null;
         }
       })
       .addCase(checkAuthStatus.rejected, (state, action) => {

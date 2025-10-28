@@ -65,14 +65,19 @@ export const authService = {
   async checkAuthStatus() {
     try {
       const hasAuth = await storage.hasAuthData();
-      if (!hasAuth) return false;
+      if (!hasAuth) {
+        console.log('No auth data found');
+        return false;
+      }
       
       const isValid = await this.verifyToken();
       if (!isValid) {
+        console.log('Token is invalid, logging out');
         await this.logout();
         return false;
       }
       
+      console.log('Auth status is valid');
       return true;
     } catch (error) {
       console.error('خطأ في التحقق من حالة المصادقة:', error);
